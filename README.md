@@ -1,7 +1,8 @@
-# Dots and Boxes — CMPS 241 Project (Sprint 1)
+# Dots and Boxes — CMPS 241 Project (Sprint 2)
 
-A two-player Dots and Boxes game written in C. It runs in the terminal,
-on Alpine Linux inside a virtual machine.
+A Dots and Boxes game written in C, for two players or one player against
+a hard-level bot. It runs in the terminal, on Alpine Linux inside a
+virtual machine.
 
 **Team:** Khaled Saber · leonardo Khayyat
 
@@ -17,6 +18,7 @@ make clean      # deletes the .o files and the programs
 
 ## How to play
 
+- On start, pick mode 1 (two players) or mode 2 (play against the bot).
 - The board has 4 rows x 5 columns of boxes (5 rows x 6 columns of dots).
 - Players A and B take turns. A move is 4 numbers: the row and column of the
   first dot, then the row and column of the second dot. Example: `0 3 1 3`
