@@ -1,6 +1,7 @@
 # Makefile for Dots and Boxes (CMPS 241 project)
 #   make         builds the game: ./dotsandboxes
 #   make test    builds and runs the unit tests
+#   make match   builds and runs the bot vs. simple-player match (200 games)
 #   make clean   deletes the .o files and the programs
 
 CC = gcc
@@ -10,6 +11,7 @@ SOURCES = main.c board.c display.c input.c bot.c
 OBJECTS = $(SOURCES:.c=.o)
 OUTPUT = dotsandboxes
 TEST_OUTPUT = test_board
+MATCH_OUTPUT = bot_match
 
 $(OUTPUT): $(OBJECTS)
 	$(CC) -o $@ $^
@@ -38,6 +40,15 @@ $(TEST_OUTPUT): test_board.o board.o
 test_board.o: test_board.c board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-.PHONY: clean test
+match: $(MATCH_OUTPUT)
+	./$(MATCH_OUTPUT)
+
+$(MATCH_OUTPUT): bot_match.o board.o bot.o
+	$(CC) -o $@ $^
+
+bot_match.o: bot_match.c board.h bot.h
+	$(CC) $(CFLAGS) -o $@ $<
+
+.PHONY: clean test match
 clean:
-	rm -f *.o $(OUTPUT) $(TEST_OUTPUT)
+	rm -f *.o $(OUTPUT) $(TEST_OUTPUT) $(MATCH_OUTPUT)

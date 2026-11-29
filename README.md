@@ -11,6 +11,7 @@ on Alpine Linux inside a virtual machine.
 make            # builds the game
 ./dotsandboxes  # plays the game
 make test       # builds and runs the unit tests
+make match      # plays the bot against a simple player, 200 games, and prints the result
 make clean      # deletes the .o files and the programs
 ```
 
@@ -32,10 +33,13 @@ make clean      # deletes the .o files and the programs
 | `board.h`, `board.c` | Board data (lines, box owners, scores) and the rules: check a move, draw a line, complete boxes |
 | `display.h`, `display.c` | Printing the board, the scores, error messages and the winner |
 | `input.h`, `input.c` | Reading a move safely with `fgets` + `sscanf` |
+| `bot.h`, `bot.c` | The hard-level bot: completes boxes, avoids giving them away, and searches ahead near the end of the game |
+| `bot_match.c` | Plays the bot against a simple player 200 times and prints wins/ties/losses (`make match`) |
 | `main.c` | The game loop: turns, extra turn after completing a box, end of the game |
 | `test_board.c` | Unit tests for the rules (uses `assert`) |
-| `Makefile` | Builds the game and the tests |
+| `Makefile` | Builds the game, the tests and the bot match |
 | `docs/alpine_setup.md` | How we set up the Alpine VM so it starts the game at boot |
+| `docs/bot_game_moves.txt` | A captured game used to reproduce the GDB/Valgrind sessions in the report |
 
 ## Checking and debugging
 
