@@ -7,7 +7,7 @@
 CC = gcc
 CFLAGS = -Wall -Werror -g -std=c11 -c
 
-SOURCES = main.c board.c display.c input.c bot.c
+SOURCES = main.c board.c display.c input.c bot.c net.c
 OBJECTS = $(SOURCES:.c=.o)
 OUTPUT = dotsandboxes
 TEST_OUTPUT = test_board
@@ -29,6 +29,9 @@ input.o: input.c input.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 bot.o: bot.c bot.h board.h
+	$(CC) $(CFLAGS) -o $@ $<
+
+net.o: net.c net.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 test: $(TEST_OUTPUT)
