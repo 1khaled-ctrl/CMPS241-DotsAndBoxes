@@ -3,3 +3,5 @@
 dotsandboxes
 test_board
 bot_match
+tests/host_output.txt
+tests/guest_output.txt

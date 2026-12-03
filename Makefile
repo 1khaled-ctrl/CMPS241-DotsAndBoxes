@@ -2,6 +2,7 @@
 #   make         builds the game: ./dotsandboxes
 #   make test    builds and runs the unit tests
 #   make match   builds and runs the bot vs. simple-player match (200 games)
+#   make nettest plays a full network game between two processes on this machine (localhost)
 #   make clean   deletes the .o files and the programs
 
 CC = gcc
@@ -50,6 +51,9 @@ $(TEST_OUTPUT): test_board.o board.o
 test_board.o: test_board.c board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
+nettest: $(OUTPUT)
+	sh tests/net_selftest.sh
+
 match: $(MATCH_OUTPUT)
 	./$(MATCH_OUTPUT)
 
@@ -59,6 +63,6 @@ $(MATCH_OUTPUT): bot_match.o board.o bot.o
 bot_match.o: bot_match.c board.h bot.h
 	$(CC) $(CFLAGS) -o $@ $<
 
-.PHONY: clean test match
+.PHONY: clean test match nettest
 clean:
-	rm -f *.o $(OUTPUT) $(TEST_OUTPUT) $(MATCH_OUTPUT)
+	rm -f *.o $(OUTPUT) $(TEST_OUTPUT) $(MATCH_OUTPUT) tests/host_output.txt tests/guest_output.txt
