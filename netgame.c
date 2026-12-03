@@ -20,7 +20,7 @@ static char otherPlayer(char player)
     return 'A';
 }
 
-// Reads one line from the keyboard into text, without the '\n'. Returns 0 if ok, -1 if the input was closed.
+// Reads one line of text from the keyboard and removes the newline character.
 static int readText(char *text, int size)
 {
     if (fgets(text, size, stdin) == NULL)
@@ -31,7 +31,7 @@ static int readText(char *text, int size)
     return 0;
 }
 
-// Asks for the port. Pressing Enter keeps the default port. Returns -1 if the input was closed.
+// Asks for a valid port number or uses the default port 5555.
 static int askPort()
 {
     char text[TEXT_SIZE];
@@ -58,8 +58,7 @@ static int askPort()
     }
 }
 
-// Opens the connection: the host waits for the guest, the guest connects to the host's IP.
-// Returns the socket, or -1 if it failed.
+//Establishes the connection by calling netHost() for the host or netJoin() for the guest.
 static int connectToPeer(int isHost)
 {
     int port = askPort();

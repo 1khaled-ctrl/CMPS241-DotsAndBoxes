@@ -1,7 +1,9 @@
 #include "board.h"
 
+//board.c handles the rules and state changes 
+
 // Swaps the two dots if needed, so the first dot is always the top one or the left one.
-static void orderDots(int *r1, int *c1, int *r2, int *c2)
+static void orderDots(int *r1, int *c1, int *r2, int *c2) // 1 1 1 2 same as 1 2 1 1 same play 
 {
     if (*r2 < *r1 || (*r2 == *r1 && *c2 < *c1))
     {
@@ -16,13 +18,13 @@ static void orderDots(int *r1, int *c1, int *r2, int *c2)
 }
 
 // Tells if a row and column is a real dot on the board.
-static int isDot(int r, int c)
+static int isDot(int r, int c) // return 1 true in the range or 0 to false out of range
 {
     return r >= 0 && r < DOT_ROWS && c >= 0 && c < DOT_COLS;
 }
 
 // Tells if all four sides of a box are drawn.
-static int hasFourSides(const Board *b, int r, int c)
+static int hasFourSides(const Board *b, int r, int c) // it checks completencess of box not if claimed 
 {
     return b->hLines[r][c] && b->hLines[r + 1][c] && b->vLines[r][c] && b->vLines[r][c + 1];
 }

@@ -8,13 +8,12 @@
 
 #define WAIT_STEP_US 50000 // while waiting, we check the inbox every 50 ms and sleep in between
 
-// Puts a move in the inbox. If the last move was not taken yet, waits so it is not overwritten.
-// The lock is released before sleeping, so the game loop can take the move in the meantime.
+//wait until the inbox is empty, then safely store the new move using a mutex
 static void putMove(Inbox *in, int r1, int c1, int r2, int c2)
 {
     while (1)
-    {
-        pthread_mutex_lock(&in->lock);
+    { 
+        pthread_mutex_lock(&in->lock); //lock the inbox so only one thread can use it at a time.
         if (!in->hasMove)
         {
             in->r1 = r1;
@@ -22,7 +21,7 @@ static void putMove(Inbox *in, int r1, int c1, int r2, int c2)
             in->r2 = r2;
             in->c2 = c2;
             in->hasMove = 1;
-            pthread_mutex_unlock(&in->lock);
+             pthread_mutex_unlock(&in->lock); //release it so the other thread can use it.
             return;
         }
         pthread_mutex_unlock(&in->lock);
@@ -30,10 +29,7 @@ static void putMove(Inbox *in, int r1, int c1, int r2, int c2)
     }
 }
 
-// The code that the receiver thread runs (the function given to pthread_create). It reads the other player's
-// messages for the whole game:
-//   "MOVE r1 c1 r2 c2"  -> puts the move in the inbox
-//   "QUIT" or a closed connection -> marks the other player as gone
+//Continuously receives the opponent's moves, stores them in the inbox, and detects disconnections.
 static void *receiverLoop(void *arg)
 {
     Inbox *in = arg;
@@ -71,8 +67,7 @@ static void *receiverLoop(void *arg)
     return NULL;
 }
 
-// Prepares the lock and the inbox, then starts the receiver thread (Lecture 24: pthread_create).
-// Returns 0 if the thread started, -1 if not.
+//Initializes the inbox and mutex, then starts the receiver thread to receive incoming messages.
 int startReceiver(Inbox *in, int fd, int isHost)
 {
     in->fd = fd;
@@ -89,9 +84,7 @@ int startReceiver(Inbox *in, int fd, int isHost)
     return 0;
 }
 
-// Called by the game loop when it is the other player's turn: checks the inbox (with the lock) until a move
-// arrives. Between two checks it sleeps 50 ms, so it does not waste the CPU like pure busy waiting (Lecture 25).
-// Returns 1 and the move if a move arrived, 0 if the other player is gone.
+//Waits for the opponent's move, safely retrieves it from the inbox, or returns 0 if the opponent disconnects.
 int waitForPeerMove(Inbox *in, int *r1, int *c1, int *r2, int *c2)
 {
     while (1)

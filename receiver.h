@@ -3,21 +3,20 @@
 
 #include <pthread.h>
 
-// The mailbox shared by the two threads:
-// - the receiver thread reads the other player's messages from the socket and puts the move here,
-// - the main thread (the game loop) takes the move from here when it is the other player's turn.
-// The fields below "lock" are shared data, so they are only read or changed while holding the lock.
+//2 threads : user interface and board updates, and one for receiving messages from the network. 
+//The receiver thread continuously listens for messages from the other player and places incoming moves in the shared mailbox, called Inbox.
 struct inbox
 {
     int fd;                  // the socket to the other player
     pthread_t thread;        // the receiver thread
-    int isHost;              // 1 on the host: after QUIT it keeps reading until the guest closes (see receiver.c)
+    int isHost;              // 1 on the host: after QUIT it keeps reading until the guest closes
     pthread_mutex_t lock;    // protects the fields below (the critical section)
     int hasMove;             // 1 = a move is waiting to be taken by the game loop
     int r1, c1, r2, c2;      // the waiting move
     int peerGone;            // 1 = the other player quit or the connection was lost
 };
 
+//Think of it as a lock that allows only one thread at a time to access a protected shared resource.
 typedef struct inbox Inbox;
 
 int startReceiver(Inbox *in, int fd, int isHost);

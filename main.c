@@ -103,10 +103,11 @@ int main()
         printScores(&board);
         printBoard(&board);
 
-        if (completed == 0)
+        if (completed == 0) // If completed == 0, otherPlayer() switches the turn. Otherwise, the same player plays again.
         {
             player = otherPlayer(player);
         }
+        //Otherwise, the same player goes again
     }
 
     printWinner(&board);

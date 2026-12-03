@@ -8,7 +8,7 @@
 
 #define JOIN_TRIES 10 // the guest tries to connect 10 times, 1 second apart, in case the host is not ready yet
 
-// Server side (Lecture 18): socket -> bind -> listen -> accept.
+//socket -> bind -> listen -> accept.
 // Waits for ONE player to connect and returns the socket to talk to them, or -1 if something fails.
 int netHost(int port)
 {
@@ -57,12 +57,12 @@ int netHost(int port)
     }
 
     char ip[INET_ADDRSTRLEN];
-    inet_ntop(AF_INET, &address.sin_addr, ip, sizeof(ip)); // the client's IP as text (Lecture 18)
+    inet_ntop(AF_INET, &address.sin_addr, ip, sizeof(ip)); // the client's IP as text
     printf("Player connected from %s\n", ip);
     return client_fd;
 }
 
-// Client side (Lecture 17): socket -> connect. Tries again a few times if the host is not listening yet.
+// Client side:  socket -> connect. Tries again a few times if the host is not listening yet.
 // Returns the socket, or -1 if it could not connect.
 int netJoin(const char *ip, int port)
 {
@@ -79,7 +79,7 @@ int netJoin(const char *ip, int port)
     }
 
     int tryNumber;
-    for (tryNumber = 1; tryNumber <= JOIN_TRIES; tryNumber++)
+    for (tryNumber = 1; tryNumber <= JOIN_TRIES; tryNumber++) // retries up to 10 times, waiting 1 second between attempts
     {
         int sockfd = socket(AF_INET, SOCK_STREAM, 0);
         if (sockfd < 0)
@@ -100,9 +100,7 @@ int netJoin(const char *ip, int port)
     return -1;
 }
 
-// Sends one line of text and adds the '\n' at the end.
-// write() may write fewer bytes than we asked for, so we loop until everything is written.
-// Returns 0 if everything was sent, -1 if the connection is closed.
+//So, netJoin() makes the connection, then netSendLine() communicates the moves through it.
 int netSendLine(int fd, const char *line)
 {
     char buf[NET_LINE_SIZE];
@@ -121,10 +119,13 @@ int netSendLine(int fd, const char *line)
     return 0;
 }
 
-// Reads one line (until '\n') from the socket into buf, without the '\n'.
-// read() can return less data than we asked for, and TCP has no message borders (Lecture 17),
-// so we read 1 byte at a time until we see the end of the line.
-// Returns 0 if a line was read, -1 if the other side closed the connection.
+/*
+netRecvLine() is the partner of netSendLine(). 
+It gets the message the other player sends. 
+It works the same on both host and guest; it's not only for the host.
+ It reads characters until it sees a newline, which marks the end of the message,
+  and puts it into a buffer. It returns 0 if successful, or minus 1 if the connection closes or there's an error.
+*/
 int netRecvLine(int fd, char *buf, size_t size)
 {
     size_t len = 0;
