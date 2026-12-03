@@ -5,16 +5,17 @@
 #   make clean   deletes the .o files and the programs
 
 CC = gcc
-CFLAGS = -Wall -Werror -g -std=c11 -c
+CFLAGS = -Wall -Werror -g -std=c11 -pthread -c
+LDFLAGS = -pthread
 
-SOURCES = main.c board.c display.c input.c bot.c net.c
+SOURCES = main.c board.c display.c input.c bot.c net.c receiver.c
 OBJECTS = $(SOURCES:.c=.o)
 OUTPUT = dotsandboxes
 TEST_OUTPUT = test_board
 MATCH_OUTPUT = bot_match
 
 $(OUTPUT): $(OBJECTS)
-	$(CC) -o $@ $^
+	$(CC) $(LDFLAGS) -o $@ $^
 
 main.o: main.c board.h display.h input.h bot.h
 	$(CC) $(CFLAGS) -o $@ $<
@@ -32,6 +33,9 @@ bot.o: bot.c bot.h board.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 net.o: net.c net.h
+	$(CC) $(CFLAGS) -o $@ $<
+
+receiver.o: receiver.c receiver.h net.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 test: $(TEST_OUTPUT)
