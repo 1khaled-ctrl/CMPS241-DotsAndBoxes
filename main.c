@@ -4,6 +4,12 @@
 #include "display.h"
 #include "input.h"
 #include "bot.h"
+#include "netgame.h"
+
+#define MODE_TWO_PLAYERS 1
+#define MODE_BOT 2
+#define MODE_HOST 3
+#define MODE_JOIN 4
 
 // Returns the player whose turn comes next.
 static char otherPlayer(char player)
@@ -15,29 +21,31 @@ static char otherPlayer(char player)
     return 'A';
 }
 
-// Asks the player to choose between human vs human or human vs bot. Returns 1 for bot mode, 0 for two players.
+// Asks the player to choose the game mode. Returns 1 to 4 (see the MODE_ numbers above).
 static int askMode()
 {
     char line[8];
     char extra;
 
     printf("Select mode:\n");
-    printf("  1 - Two players\n");
+    printf("  1 - Two players (same machine)\n");
     printf("  2 - Play against bot\n");
-    printf("Enter 1 or 2: ");
+    printf("  3 - Network game: host (you are Player A)\n");
+    printf("  4 - Network game: join (you are Player B)\n");
+    printf("Enter 1, 2, 3 or 4: ");
 
     while (1)
     {
         if (fgets(line, sizeof(line), stdin) == NULL)
         {
-            return 0;
+            return MODE_TWO_PLAYERS;
         }
         int choice;
-        if (sscanf(line, "%d %c", &choice, &extra) == 1 && (choice == 1 || choice == 2))
+        if (sscanf(line, "%d %c", &choice, &extra) == 1 && choice >= MODE_TWO_PLAYERS && choice <= MODE_JOIN)
         {
-            return choice == 2;
+            return choice;
         }
-        printf("Please enter 1 or 2: ");
+        printf("Please enter 1, 2, 3 or 4: ");
     }
 }
 
@@ -49,7 +57,12 @@ int main()
     char player = 'A';
     int r1, c1, r2, c2;
 
-    int botMode = askMode();
+    int mode = askMode();
+    if (mode == MODE_HOST || mode == MODE_JOIN)
+    {
+        return playNetworkGame(mode == MODE_HOST); // Sprint 3: the two players are on two different machines
+    }
+    int botMode = (mode == MODE_BOT);
 
     initBoard(&board);
     printBoard(&board);

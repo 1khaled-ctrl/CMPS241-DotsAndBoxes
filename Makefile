@@ -8,7 +8,7 @@ CC = gcc
 CFLAGS = -Wall -Werror -g -std=c11 -pthread -c
 LDFLAGS = -pthread
 
-SOURCES = main.c board.c display.c input.c bot.c net.c receiver.c
+SOURCES = main.c board.c display.c input.c bot.c net.c receiver.c netgame.c
 OBJECTS = $(SOURCES:.c=.o)
 OUTPUT = dotsandboxes
 TEST_OUTPUT = test_board
@@ -17,7 +17,7 @@ MATCH_OUTPUT = bot_match
 $(OUTPUT): $(OBJECTS)
 	$(CC) $(LDFLAGS) -o $@ $^
 
-main.o: main.c board.h display.h input.h bot.h
+main.o: main.c board.h display.h input.h bot.h netgame.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 board.o: board.c board.h
@@ -36,6 +36,9 @@ net.o: net.c net.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 receiver.o: receiver.c receiver.h net.h
+	$(CC) $(CFLAGS) -o $@ $<
+
+netgame.o: netgame.c netgame.h board.h display.h input.h net.h receiver.h
 	$(CC) $(CFLAGS) -o $@ $<
 
 test: $(TEST_OUTPUT)
